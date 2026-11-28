@@ -29,6 +29,7 @@ Open the calendar beside the day display to see when familiar visitors are expec
 ## Compatibility
 
 - Verified on Super Fantasy Kingdom **0.8.070**. The other [GKJ mods](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/) are optional.
+- With One More Dawn 0.1.2 or later, visitor portraits and delivery markers follow the displayed dates when you browse earlier or later calendar pages.
 - [Weekly Hermit](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/WeeklyHermit/) repeat visits and [Daily Caravan](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/DailyCaravan/) forecasts follow their schedules. The caravan forecast uses the configured first day, early-gate option, and kingdom progression. Unrecorded past dates stay empty.
 - The Merchant Charter in [Kingdom Charters](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/KingdomCharters/) can move the first caravan forward when eligible. Daily Caravan takes precedence when both are installed.
 - [Weekly Contracts](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/WeeklyContracts/) 0.1.2 or later shows **Delivery Due** on the accepted contract’s deadline. [Caravan Commissions](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/CaravanCommissions/) 0.1.1 or later shows the next known delivery date, or **Next Caravan** when the date is unknown.

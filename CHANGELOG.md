@@ -1,3 +1,8 @@
+# 0.1.5
+
+- Redraw visitor portraits and delivery markers when One More Dawn moves the calendar between date ranges. Back from an appointment returns to its page.
+- Resolve commission forecasts directly from known caravan bookings and show the undated reminder when no date is available, including in extended runs.
+
 # 0.1.4
 
 - Give appointment dates and detail buttons a stepped white edge on hover or focus. Returning from an appointment restores focus to its date.

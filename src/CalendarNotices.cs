@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using SuperFantasyKingdom;
 
 namespace VisitorCalendar
 {
@@ -21,7 +20,6 @@ namespace VisitorCalendar
             Detail = detail;
             IsCommission = commission;
         }
-
         internal static List<CalendarNotice> Read(Schedule schedule, ReadContract contract, ReadCommission commission,
             Action<Exception> warn)
         {
@@ -42,7 +40,7 @@ namespace VisitorCalendar
                         notices.Add(new CalendarNotice(confirmedDay, "Commission Delivery", "Prepaid item commission", commission: true));
                     else
                     {
-                        int? day = NextBooking(schedule);
+                        int? day = schedule.NextCaravan();
                         notices.Add(day.HasValue
                             ? new CalendarNotice(day, "Commission Forecast", "Prepaid order · Next scheduled item caravan", commission: true)
                             : new CalendarNotice(null, "Next Caravan", "Prepaid commission · Date unknown", commission: true));
@@ -53,11 +51,5 @@ namespace VisitorCalendar
             return notices;
         }
 
-        private static int? NextBooking(Schedule schedule)
-        {
-            for (int day = schedule.Today + 1; day <= schedule.LastDay; ++day)
-                if (schedule.ForDay(day).Contains(Actors.Caravan)) return day;
-            return null;
-        }
     }
 }

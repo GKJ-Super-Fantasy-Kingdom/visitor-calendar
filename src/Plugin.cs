@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace VisitorCalendar
 {
-    [BepInPlugin(Id, "Visitor Calendar", "0.1.4")]
+    [BepInPlugin(Id, "Visitor Calendar", "0.1.5")]
     [BepInDependency(Visitors.Weekly, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(Visitors.Daily, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(Visitors.Charters, BepInDependency.DependencyFlags.SoftDependency)]
@@ -27,7 +27,7 @@ namespace VisitorCalendar
             try { patches.PatchAll(typeof(Plugin).Assembly); }
             catch { patches.UnpatchSelf(); throw; }
             WorldManager.OnGuestArriving += VisitState.Arrival;
-            Logger.LogInfo("Visitor Calendar 0.1.2 ready.");
+            Logger.LogInfo("Visitor Calendar ready.");
         }
         private void OnDestroy()
         {

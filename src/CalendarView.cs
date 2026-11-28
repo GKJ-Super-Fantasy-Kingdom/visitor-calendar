@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using SuperFantasyKingdom;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.Events;
 
 namespace VisitorCalendar
 {
@@ -14,9 +16,12 @@ namespace VisitorCalendar
         private const float DateEdgeInset = 4;
         private Schedule schedule;
         private readonly Dictionary<int, Button> days = new Dictionary<int, Button>();
+        private readonly Dictionary<Button, UnityAction> inspectActions = new Dictionary<Button, UnityAction>();
+        private readonly List<RectTransform> dateArt = new List<RectTransform>();
         private LocalizedString boss, dayTitle;
         private Transform grid;
         private GameObject last;
+        private GameObject calendarPages;
         private TMP_FontAsset font;
         private Sprite commissionIcon;
         private RectTransform details;
@@ -71,12 +76,44 @@ namespace VisitorCalendar
             SelectToday();
         }
 
-        private void BindDay(int day, Transform cell)
+        // The previous One More Dawn version maps this initial native slot to a date.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void BindDay(int day, Transform cell) => DrawDay(day, cell);
+
+        internal void SetPage(int firstDay, GameObject controls)
+        {
+            calendarPages = controls;
+            if (days.TryGetValue(firstDay, out var first) && first.transform == grid.GetChild(0))
+                return;
+
+            initialFocusPending = false;
+            pointer = null;
+            if (focusOutline != null)
+                focusOutline.gameObject.SetActive(false);
+            foreach (var art in dateArt)
+            {
+                art.gameObject.SetActive(false);
+                Destroy(art.gameObject);
+            }
+            dateArt.Clear();
+            foreach (var entry in inspectActions)
+            {
+                entry.Key.onClick.RemoveListener(entry.Value);
+                entry.Key.GetComponent<CalendarPointer>().Actionable = false;
+            }
+            inspectActions.Clear();
+            days.Clear();
+
+            for (int i = 0; i < Mathf.Min(28, grid.childCount) && (long)firstDay + i <= int.MaxValue; i++)
+                DrawDay(firstDay + i, grid.GetChild(i));
+        }
+
+        private void DrawDay(int day, Transform cell)
         {
             var button = cell.GetComponent<Button>();
             if (button == null) return;
             days.Add(day, button);
-            var input = cell.gameObject.AddComponent<CalendarPointer>();
+            var input = cell.GetComponent<CalendarPointer>() ?? cell.gameObject.AddComponent<CalendarPointer>();
             input.View = this;
             if (font == null) font = cell.Find("Day")?.GetComponent<TextMeshProUGUI>()?.font;
             var guests = schedule.ForDay(day);
@@ -87,6 +124,7 @@ namespace VisitorCalendar
             if (reminders.Count != 0)
             {
                 var corner = CalendarUi.Rect(cell, "Delivery marker", new Vector2(17 * reminders.Count, 18), Vector2.zero);
+                dateArt.Add(corner);
                 corner.anchorMin = corner.anchorMax = corner.pivot = Vector2.one;
                 corner.anchoredPosition = new Vector2(-2, -2);
                 for (int i = 0; i < reminders.Count; i++)
@@ -101,8 +139,10 @@ namespace VisitorCalendar
             {
                 input.Actionable = true;
                 // Leave the shared grid line and the tile's native graphic in place.
-                CalendarUi.ControlRim((RectTransform)cell, "Appointment edge", Color.black, DateEdgeInset);
-                button.onClick.AddListener(() => Inspect(day));
+                dateArt.Add(CalendarUi.ControlRim((RectTransform)cell, "Appointment edge", Color.black, DateEdgeInset));
+                UnityAction inspect = () => Inspect(day);
+                inspectActions.Add(button, inspect);
+                button.onClick.AddListener(inspect);
             }
             if (guests.Count == 0) return;
             // Leave the native Day X artwork its own space on the final tile.
@@ -114,6 +154,7 @@ namespace VisitorCalendar
                 endgame.anchoredPosition = new Vector2(-14, 17);
             }
             var row = CalendarUi.Rect(cell, "Visitor portraits", new Vector2(width, 32), Vector2.zero);
+            dateArt.Add(row);
             row.anchorMin = row.anchorMax = row.pivot = new Vector2(.5f, 0);
             row.anchoredPosition = new Vector2(finalArt ? -13 : 0, 3);
             int slots = finalArt ? 2 : 3;
@@ -275,6 +316,7 @@ namespace VisitorCalendar
             lastWasVisible = last.activeSelf;
             grid.gameObject.SetActive(false);
             if (undated != null) undated.gameObject.SetActive(false);
+            if (calendarPages != null) calendarPages.SetActive(false);
             last.SetActive(false);
             details.gameObject.SetActive(true);
             TooltipManager.Instance.Hide();
@@ -438,6 +480,7 @@ namespace VisitorCalendar
             details.gameObject.SetActive(false);
             grid.gameObject.SetActive(true);
             if (undated != null) undated.gameObject.SetActive(true);
+            if (calendarPages != null) calendarPages.SetActive(true);
             last.SetActive(lastWasVisible);
             Plugin.Focus(days[inspected].gameObject);
             Hover(inspected);

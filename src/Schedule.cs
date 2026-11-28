@@ -68,6 +68,42 @@ namespace VisitorCalendar
             return "Forecast";
         }
 
+        internal int? NextCaravan()
+        {
+            if (Today >= LastDay)
+                return null;
+
+            int? next = null;
+            if (FixedDays.TryGetValue(Actors.Caravan, out int fixedDay))
+                Consider(fixedDay);
+            for (int i = 0; i < Invitations.Length; i++)
+                if (Invitations[i] == (int)Actors.Caravan)
+                    Consider((i + 1) * 7);
+            foreach (var day in History.Days)
+                if (day.Key > Today && day.Value.ContainsKey(Actors.Caravan))
+                    Consider(day.Key);
+
+            if (!Challenge && CaravanStart > 0 && VanillaCaravanUnlock &&
+                !SharedArrivalOverride && !ArrivalOnly.Contains(Actors.Caravan))
+            {
+                long day = Math.Max(Math.Max(Today + 1, CaravanStart), CaravansUnlocked ? 1 : 15);
+                // A native booking can move once. The caravan already consumed by a
+                // Merchant charter is the only other single-date exclusion.
+                while (day <= LastDay && (day == ConsumedCaravanDay || CanStillMove((int)day)))
+                    day++;
+                if (day <= LastDay)
+                    Consider((int)day);
+            }
+            return next;
+
+            void Consider(int day)
+            {
+                if (day > Today && day <= LastDay && (!next.HasValue || day < next.Value) &&
+                    ForDay(day).Contains(Actors.Caravan))
+                    next = day;
+            }
+        }
+
         internal static string CellMarker(bool hasPortrait, int index, int count, int slots = 3)
         {
             if (count > slots && index == slots - 1) return "+" + (count - index);
@@ -76,7 +112,7 @@ namespace VisitorCalendar
 
         private bool CanStillMove(int day)
         {
-            if (!PendingMerchantCharter || day <= Today + 1) return false;
+            if (!PendingMerchantCharter || day <= (long)Today + 1) return false;
             // Only the first remaining appointment can move. Once its early day
             // has loaded with the guest slot busy, tomorrow keeps its booking.
             FixedDays.TryGetValue(Actors.Caravan, out int first);
