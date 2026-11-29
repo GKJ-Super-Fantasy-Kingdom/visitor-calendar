@@ -1,3 +1,8 @@
+# 0.1.6
+
+- Configure the visitor forecast range, HUD badge density, and which visitor types appear. Defaults preserve the existing calendar and badge.
+- Show accepted contract deadlines and prepaid commission reminders independently of visitor forecasts, with a separate switch for each type.
+
 # 0.1.5
 
 - Redraw visitor portraits and delivery markers when One More Dawn moves the calendar between date ranges. Back from an appointment returns to its page.

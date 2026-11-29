@@ -26,6 +26,7 @@ namespace VisitorCalendar
 
         internal static void Attach(Transform day)
         {
+            if (Plugin.Preferences.Badge == BadgeDensity.Hidden) return;
             // The old clock and the compact HUD each own a different day control.
             var rect = CalendarUi.Rect(day, "Visitor Calendar", new Vector2(122, 25), Vector2.zero);
             rect.pivot = new Vector2(1, 1);
@@ -84,11 +85,17 @@ namespace VisitorCalendar
             if (Time.unscaledTime < refresh && shortcutVisible == showShortcut) return;
             refresh = Time.unscaledTime + .75f;
             shortcutVisible = showShortcut;
-            var schedule = Visitors.Read();
-            var visits = schedule.ForDay(schedule.Today);
+            var preferences = Plugin.Preferences;
+            var schedule = preferences.Badge == BadgeDensity.ButtonOnly ? null : Visitors.Read();
+            var visits = schedule == null ? new List<Actors>() : preferences.VisibleVisitors(schedule, schedule.Today);
             // The map action is unavailable in merchant, contract and calendar overlays.
             string prompt = showShortcut
                 ? CalendarUi.WithBinding(CalendarShortcut.OpenAction, "Calendar") : "Calendar";
+            if (preferences.Badge == BadgeDensity.Compact)
+            {
+                prompt += "  ·  " + visits.Count;
+                visits.Clear();
+            }
             string key = prompt;
             foreach (var actor in visits)
             {

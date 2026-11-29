@@ -2,7 +2,7 @@
 
 Open the calendar beside the day display to see when familiar visitors are expected. Return to an earlier date to see who actually came and whether you took their offer.
 
-**Unreleased changes.** The 0.1.5 paging and caravan forecast changes are on this branch. Thunderstore currently serves 0.1.4.
+Version 0.1.6 adds display settings for forecasts, the HUD badge, visitor types, and delivery reminders. See the [release record](docs/verification/current-release.md) for publication status.
 
 ## Installation
 
@@ -30,10 +30,23 @@ The original mod code is available under the [MIT License](https://github.com/GK
 2. Click a date with a portrait or delivery marker, or move to it with the arrow keys or D-pad and confirm with **Enter** or **A** on an Xbox layout. If visitors or deliveries share the date, use **Previous** and **Next** to inspect each entry. The details show shortcuts when **Overlay/Left** and **Overlay/Right** are bound for your current input device.
 3. Choose **Back**, press **B** on an Xbox layout, or use the calendar overlay key (default **K**) to return to that date. Go back again to close the grid and return to the previous selection when available. The map shortcut (`Game/Calendar`) and overlay shortcut (`Overlay/Calendar`) can be rebound separately.
 
+### Configuration
+
+Run the mod once to create `BepInEx/config/sfk.visitorcalendar.cfg` in your mod profile. Edit it with the game closed. Values are read when the mod starts.
+
+| Section and Setting | Default | Choices and Effect |
+| --- | --- | --- |
+| `[Calendar] ForecastRange` | `AllKnownDates` | `TodayOnly`, `Next3Days`, `Next7Days`, `Next14Days`, or `Off`. The window starts on the actual game day, including when the calendar shows another page. Observed visits and claims remain visible unless their visitor type is hidden. |
+| `[HUD] BadgeDensity` | `Full` | `Full` shows today's visible visitors and their statuses. `Compact` shows a count, `ButtonOnly` shows a launcher, and `Hidden` leaves the game’s native calendar controls available. |
+| `[Visitors] ShowHermit`, `ShowMerchant`, `ShowCaravan`, `ShowOtherVisitors` | `true` for each | Set individual entries to `false` to hide those visitors in the calendar and HUD badge. |
+| `[Reminders] ShowContractDeadlines`, `ShowPrepaidCommissions` | `true` for both | Toggle each reminder type independently. Enabled reminders can appear outside the visitor forecast window, including when visitor forecasts are off. |
+
+These settings change the display. Visit history, claims, and arrival schedules keep their existing behavior.
+
 ## Compatibility
 
 - Verified on Super Fantasy Kingdom **0.8.070**. Companion mods are optional.
-- With One More Dawn 0.1.2 or later, visitor portraits and delivery markers follow the displayed dates when you browse earlier or later calendar pages.
+- With [One More Dawn](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/OneMoreDawn/) 0.1.2 or later, visitor portraits and delivery markers follow the displayed dates when you browse earlier or later calendar pages.
 - In ordinary kingdoms, [Weekly Hermit](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/WeeklyHermit/) sets the interval between repeat visits. On the day of a repeat visit, the Hermit appears once a recruit offer opens.
 - [Daily Caravan](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/DailyCaravan/) sets the first extra caravan day in ordinary kingdoms. Forecasts follow its `FirstDay` and `AllowBeforeGiantGate` settings and the game's caravan progression. Earlier missed dates stay empty. After reloading a dawn, a recorded decline still counts as a visit and a selected reward counts as a claim.
 - The Merchant charter in [Kingdom Charters](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/KingdomCharters/) can bring the first caravan one day early if the gate is open and the guest slot is free. The calendar waits until the date is settled. [Daily Caravan](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/DailyCaravan/) takes precedence if both are installed.
@@ -53,7 +66,7 @@ The original mod code is available under the [MIT License](https://github.com/GK
 
 *Undead, 1.5× UI scale. The Day 16 caravan is the third entry on that date. Controller focus is on **Next**.*
 
-Captured on Super Fantasy Kingdom 0.8.070 with the controller-tested Visitor Calendar 0.1.3 build, using copied saves and a virtual Xbox controller. The 0.1.4 release changes the version metadata and carries over the same gameplay code.
+Captured with Visitor Calendar 0.1.3 on Super Fantasy Kingdom 0.8.070 using copied saves and virtual controller input. These images show the appointment layout retained by 0.1.6 at its default settings.
 
 ## Development
 

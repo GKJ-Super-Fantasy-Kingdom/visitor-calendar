@@ -10,19 +10,21 @@ using UnityEngine.UI;
 
 namespace VisitorCalendar
 {
-    [BepInPlugin(Id, "Visitor Calendar", "0.1.5")]
+    [BepInPlugin(Id, "Visitor Calendar", "0.1.6")]
     [BepInDependency(Visitors.Weekly, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(Visitors.Daily, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(Visitors.Charters, BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "sfk.visitorcalendar";
+        internal static CalendarPreferences Preferences { get; private set; } = new CalendarPreferences();
         private static ManualLogSource log;
         private Harmony patches;
         private void Start() => PartnerCalendar.Bind();
         private void Awake()
         {
             log = Logger;
+            Preferences = CalendarPreferences.Load(Config);
             patches = new Harmony(Id);
             try { patches.PatchAll(typeof(Plugin).Assembly); }
             catch { patches.UnpatchSelf(); throw; }

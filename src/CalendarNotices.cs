@@ -21,19 +21,20 @@ namespace VisitorCalendar
             IsCommission = commission;
         }
         internal static List<CalendarNotice> Read(Schedule schedule, ReadContract contract, ReadCommission commission,
-            Action<Exception> warn)
+            Action<Exception> warn, CalendarPreferences preferences = null)
         {
             var notices = new List<CalendarNotice>(2);
             try
             {
-                if (contract != null && contract(out var title, out int quantity, out var resource, out int deadline) &&
+                if (preferences?.ShowContractDeadlines != false && contract != null &&
+                    contract(out var title, out int quantity, out var resource, out int deadline) &&
                     deadline >= schedule.Today && deadline <= schedule.LastDay)
                     notices.Add(new CalendarNotice(deadline, "Delivery Due", $"{title} · {quantity} {resource}"));
             }
             catch (Exception e) { warn(e); }
             try
             {
-                if (commission != null && commission(out int confirmedDay))
+                if (preferences?.ShowPrepaidCommissions != false && commission != null && commission(out int confirmedDay))
                 {
                     // Only the provider can distinguish today's open item offer from a spent visit.
                     if (confirmedDay == schedule.Today)

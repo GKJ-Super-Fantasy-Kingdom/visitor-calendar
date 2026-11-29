@@ -48,7 +48,8 @@ namespace VisitorCalendar
             dayTitle = title;
             boss = bossTitle;
             schedule = Visitors.Read();
-            notices = CalendarNotice.Read(schedule, PartnerCalendar.Contract, PartnerCalendar.Commission, Plugin.LogWarning);
+            notices = CalendarNotice.Read(schedule, PartnerCalendar.Contract, PartnerCalendar.Commission,
+                Plugin.LogWarning, Plugin.Preferences);
             if (notices.Exists(n => n.IsCommission) && PrefabsManager.Instance)
             {
                 var chest = PrefabsManager.Instance.GetDropChest();
@@ -116,7 +117,7 @@ namespace VisitorCalendar
             var input = cell.GetComponent<CalendarPointer>() ?? cell.gameObject.AddComponent<CalendarPointer>();
             input.View = this;
             if (font == null) font = cell.Find("Day")?.GetComponent<TextMeshProUGUI>()?.font;
-            var guests = schedule.ForDay(day);
+            var guests = Plugin.Preferences.VisibleVisitors(schedule, day);
             // Day X has its own native endgame art.
             var icon = cell.Find("Image");
             if (icon != null && day < 29) icon.gameObject.SetActive(false);
@@ -270,9 +271,10 @@ namespace VisitorCalendar
             if (details != null && details.gameObject.activeSelf) return true;
             var text = dayTitle.GetLocalizedString(day.ToString());
             if (day <= 28 && day % 7 == 0) text += "\n" + boss.GetLocalizedString();
-            var appointments = schedule.ForDay(day);
+            var appointments = Plugin.Preferences.VisibleVisitors(schedule, day);
             var reminders = notices.FindAll(n => n.Day == day);
-            if (appointments.Count == 0 && reminders.Count == 0) text += "\nNo Known Appointments";
+            if (appointments.Count == 0 && reminders.Count == 0)
+                text += Plugin.Preferences.FiltersAppointments ? "\nNo Appointments Shown" : "\nNo Known Appointments";
             else
             {
                 int shown = Mathf.Min(appointments.Count, 3);
@@ -307,7 +309,7 @@ namespace VisitorCalendar
 
         private void Inspect(int day)
         {
-            choices = schedule.ForDay(day);
+            choices = Plugin.Preferences.VisibleVisitors(schedule, day);
             inspectedNotices = notices.FindAll(n => n.Day == day);
             if (choices.Count + inspectedNotices.Count == 0) return;
             inspected = day;

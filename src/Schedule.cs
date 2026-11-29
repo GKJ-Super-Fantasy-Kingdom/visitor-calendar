@@ -58,13 +58,19 @@ namespace VisitorCalendar
             }
         }
 
+        internal bool HasVisit(int day, Actors actor, out bool claimed)
+        {
+            claimed = false;
+            return (History.Days.TryGetValue(day, out var visits) && visits.TryGetValue(actor, out claimed)) ||
+                (day == Today && Arrived.Contains(actor));
+        }
+
         internal string Status(int day, Actors actor, bool claimedToday)
         {
-            bool claimed = false;
-            bool visited = History.Days.TryGetValue(day, out var visits) && visits.TryGetValue(actor, out claimed);
+            bool visited = HasVisit(day, actor, out bool claimed);
             if (day == Today && claimedToday) return "Claimed Today";
             if (day < Today && visited && claimed) return "Visited · Claimed";
-            if (visited || (day == Today && Arrived.Contains(actor))) return "Visited";
+            if (visited) return "Visited";
             return "Forecast";
         }
 

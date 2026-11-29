@@ -7,6 +7,8 @@ using Mono.Cecil;
 using SuperFantasyKingdom;
 using VisitorCalendar;
 
+CalendarPreferencesChecks.Run();
+
 var schedule = new Schedule { Today = 16, LastDay = 29 };
 schedule.FixedDays[Actors.Hermit] = 2;
 schedule.FixedDays[Actors.Caravan] = 16;

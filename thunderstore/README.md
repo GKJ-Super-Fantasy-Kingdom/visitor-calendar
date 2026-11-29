@@ -9,12 +9,26 @@ Open the calendar beside the day display to see when familiar visitors are expec
 - A gold **!** marks a contract deadline. A chest marks a prepaid commission. Both can share a date with a visitor. If the caravan date is unknown, look for **Next Caravan** above the grid.
 - Visit history starts when you install the mod. Using **Continue** restores the visits recorded for that kingdom’s saved checkpoint. If you move the save to another mod profile, copy its `BepInEx/config/VisitorCalendar` folder too.
 - A white edge shows which appointment date or detail button is active. Returning from the details keeps the inspected date selected.
+- Set the forecast range and HUD badge density, and choose which visitors and delivery reminders appear.
 
 ## How to Use
 
 1. From the map, click the calendar badge beside the day display, press **K**, or press **D-pad Up**. These are the default bindings.
 2. Click a date with a portrait or delivery marker, or move to it with the arrow keys or D-pad and confirm with **Enter** or **A** on an Xbox layout. If visitors or deliveries share the date, use **Previous** and **Next** to inspect each entry. The details show shortcuts when **Overlay/Left** and **Overlay/Right** are bound for your current input device.
 3. Choose **Back**, press **B** on an Xbox layout, or use the calendar overlay key (default **K**) to return to that date. Go back again to close the grid and return to the previous selection when available. The map shortcut (`Game/Calendar`) and overlay shortcut (`Overlay/Calendar`) can be rebound separately.
+
+### Configuration
+
+Run the mod once to create `BepInEx/config/sfk.visitorcalendar.cfg` in your mod profile. Edit it with the game closed. Values are read when the mod starts.
+
+| Section and Setting | Default | Choices and Effect |
+| --- | --- | --- |
+| `[Calendar] ForecastRange` | `AllKnownDates` | `TodayOnly`, `Next3Days`, `Next7Days`, `Next14Days`, or `Off`. The window starts on the actual game day, including when the calendar shows another page. Observed visits and claims remain visible unless their visitor type is hidden. |
+| `[HUD] BadgeDensity` | `Full` | `Full` shows today's visible visitors and their statuses. `Compact` shows a count, `ButtonOnly` shows a launcher, and `Hidden` leaves the game’s native calendar controls available. |
+| `[Visitors] ShowHermit`, `ShowMerchant`, `ShowCaravan`, `ShowOtherVisitors` | `true` for each | Set individual entries to `false` to hide those visitors in the calendar and HUD badge. |
+| `[Reminders] ShowContractDeadlines`, `ShowPrepaidCommissions` | `true` for both | Toggle each reminder type independently. Enabled reminders can appear outside the visitor forecast window, including when visitor forecasts are off. |
+
+These settings change the display. Visit history, claims, and arrival schedules keep their existing behavior.
 
 ## Screenshots
 
@@ -26,10 +40,12 @@ Open the calendar beside the day display to see when familiar visitors are expec
 
 *Undead, 1.5× UI scale. The Day 16 caravan is the third entry on that date. Controller focus is on **Next**.*
 
+These captures use Visitor Calendar 0.1.3 and show the appointment layout retained by 0.1.6 at its default settings.
+
 ## Compatibility
 
 - Verified on Super Fantasy Kingdom **0.8.070**. The other [GKJ mods](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/) are optional.
-- With One More Dawn 0.1.2 or later, visitor portraits and delivery markers follow the displayed dates when you browse earlier or later calendar pages.
+- With [One More Dawn](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/OneMoreDawn/) 0.1.2 or later, visitor portraits and delivery markers follow the displayed dates when you browse earlier or later calendar pages.
 - [Weekly Hermit](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/WeeklyHermit/) repeat visits and [Daily Caravan](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/DailyCaravan/) forecasts follow their schedules. The caravan forecast uses the configured first day, early-gate option, and kingdom progression. Unrecorded past dates stay empty.
 - The Merchant Charter in [Kingdom Charters](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/KingdomCharters/) can move the first caravan forward when eligible. Daily Caravan takes precedence when both are installed.
 - [Weekly Contracts](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/WeeklyContracts/) 0.1.2 or later shows **Delivery Due** on the accepted contract’s deadline. [Caravan Commissions](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/CaravanCommissions/) 0.1.1 or later shows the next known delivery date, or **Next Caravan** when the date is unknown.

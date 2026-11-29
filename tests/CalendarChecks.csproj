@@ -1,11 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <SfkNeedsGame>true</SfkNeedsGame>
+    <SfkNeedsLoader>true</SfkNeedsLoader>
     <SfkNeedsCecil>true</SfkNeedsCecil>
     <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../VisitorCalendar.csproj" />
+    <Reference Include="BepInEx" HintPath="$(ProfileDir)\BepInEx\core\BepInEx.dll" />
     <Reference Include="Assembly-CSharp" HintPath="$(GameDir)\Super Fantasy Kingdom_Data\Managed\Assembly-CSharp.dll" />
     <Reference Include="Mono.Cecil" HintPath="$(ProfileDir)\BepInEx\core\Mono.Cecil.dll" />
   </ItemGroup>
