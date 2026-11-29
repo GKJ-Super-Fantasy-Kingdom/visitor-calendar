@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <SfkNeedsGame>true</SfkNeedsGame>
+    <SfkNeedsCecil>true</SfkNeedsCecil>
     <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>
-    <GameDir Condition="'$(GameDir)' == ''">D:\SteamLibrary\steamapps\common\Super Fantasy Kingdom</GameDir>
-    <ProfileDir Condition="'$(ProfileDir)' == ''">$(APPDATA)\Thunderstore Mod Manager\DataFolder\SuperFantasyKingdom\profiles\Daybook Dev</ProfileDir>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../VisitorCalendar.csproj" />
