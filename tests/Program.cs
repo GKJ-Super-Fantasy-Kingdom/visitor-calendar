@@ -131,6 +131,35 @@ schedule.CaravanStart = 0;
 Expect(17);
 Console.WriteLine("Observed history, distinct claims, rollback and forecast checks passed.");
 
+schedule = new Schedule {
+    Today = 8, LastDay = 35, HermitInterval = 5, HermitFirstReturn = 12,
+    CaravanStart = 16, CaravanInterval = 3, CaravansUnlocked = true
+};
+schedule.Known.UnionWith(new[] { Actors.Hermit, Actors.Caravan });
+schedule.FixedDays[Actors.Caravan] = 16;
+schedule.Invitations[2] = (int)Actors.Caravan;
+Expect(7);
+Expect(12, Actors.Hermit);
+Expect(16, Actors.Caravan);
+Expect(17, Actors.Hermit);
+Expect(18);
+Expect(19, Actors.Caravan);
+Expect(21, Actors.Caravan);
+Expect(22, Actors.Hermit, Actors.Caravan);
+schedule.Today = 16;
+schedule.ConsumedCaravanDay = 19;
+if (schedule.NextCaravan() != 21)
+    throw new Exception("A consumed date must skip to the next cadence or native booking");
+schedule.Invitations[2] = 0;
+if (schedule.NextCaravan() != 22)
+    throw new Exception("A consumed supplemental date must skip a full cadence interval");
+schedule.HermitInterval = 0;
+schedule.CaravanStart = 0;
+schedule.Invitations[2] = (int)Actors.Caravan;
+Expect(21, Actors.Caravan);
+Expect(22);
+Console.WriteLine("Configurable visitor cadence, repeat anchors and retained native bookings passed.");
+
 var orders = new Schedule { Today = 16, LastDay = 28 };
 orders.Known.Add(Actors.Caravan);
 orders.History.Record(16, Actors.Caravan, true);
@@ -298,6 +327,10 @@ if (args.Length >= 3)
     if (pending.Days.Count != 0) throw new Exception("Unconfirmed caravan became history");
     Console.WriteLine("Restored Daily Caravan decline, claim, pending and next-checkpoint cases passed.");
     var daily = Assembly.LoadFrom(args[2]).GetType("DailyCaravan.Visit", true).GetMethod("AddsVisit", flags);
+    bool customSchedules = weekly.GetParameters().Length == 5 && daily.GetParameters().Length == 7;
+    var overrides = customSchedules
+        ? new[] { (true, 0, true, 1), (true, 11, true, 3), (false, 11, false, 3) }
+        : new[] { (true, 0, true, 1) };
     int scenarios = 0;
     foreach (bool challenge in new[] { false, true })
     foreach (bool known in new[] { false, true })
@@ -305,15 +338,24 @@ if (args.Length >= 3)
     foreach (bool priorUnlock in new[] { false, true })
     foreach (int interval in new[] { 1, 5, 7, 365 })
     foreach (int firstDay in new[] { 1, 10, 16, 999 })
+    foreach (var (repeat, firstReturn, supplement, frequency) in overrides)
     for (int day = 1; day <= 29; day++)
     {
-        var model = new Schedule { Today = day, LastDay = 29, Challenge = challenge, HermitInterval = interval,
-            CaravanStart = firstDay, CaravanGateOpened = known, AllowBeforeGiantGate = allowBeforeGate,
+        var model = new Schedule { Today = day, LastDay = 29, Challenge = challenge,
+            HermitInterval = repeat ? interval : 0, HermitFirstReturn = firstReturn,
+            CaravanStart = supplement ? firstDay : 0, CaravanInterval = frequency,
+            CaravanGateOpened = known, AllowBeforeGiantGate = allowBeforeGate,
             CaravansUnlocked = priorUnlock || day > 14 };
         if (known) model.Known.UnionWith(new[] { Actors.Hermit, Actors.Caravan });
         var visits = model.ForDay(day);
-        bool hermit = known && (bool)weekly.Invoke(null, new object[] { day, interval, challenge });
-        bool caravan = (bool)daily.Invoke(null, new object[] { day, firstDay, known || allowBeforeGate, model.CaravansUnlocked, challenge });
+        var weeklyArgs = weekly.GetParameters().Length == 5
+            ? new object[] { day, interval, challenge, repeat, firstReturn }
+            : new object[] { day, interval, challenge };
+        var dailyArgs = daily.GetParameters().Length == 7
+            ? new object[] { day, firstDay, known || allowBeforeGate, model.CaravansUnlocked, challenge, frequency, supplement }
+            : new object[] { day, firstDay, known || allowBeforeGate, model.CaravansUnlocked, challenge };
+        bool hermit = known && (bool)weekly.Invoke(null, weeklyArgs);
+        bool caravan = (bool)daily.Invoke(null, dailyArgs);
         if (visits.Contains(Actors.Hermit) != hermit || visits.Contains(Actors.Caravan) != caravan)
             throw new Exception($"Companion schedule mismatch at day {day}");
         scenarios++;

@@ -19,7 +19,8 @@ namespace VisitorCalendar
         internal int ConsumedCaravanDay;
         internal bool PendingMerchantCharter;
         internal bool VanillaCaravanUnlock = true;
-        internal int Today, LastDay, HermitInterval, CaravanStart;
+        internal int Today, LastDay, HermitInterval, HermitFirstReturn, CaravanStart;
+        internal int CaravanInterval = 1;
         internal bool CaravansUnlocked, Challenge;
         internal bool HermitOfferPossible = true;
 
@@ -40,10 +41,12 @@ namespace VisitorCalendar
                 Add(guest == Actors.WizardUnknown ? Actors.Wizard : guest);
             }
 
-            if (!Challenge && HermitInterval > 0 && day > 2 && (day - 2) % HermitInterval == 0 &&
+            int firstHermit = HermitFirstReturn > 2 ? HermitFirstReturn : 2 + HermitInterval;
+            if (!Challenge && HermitInterval > 0 && day >= firstHermit && (day - firstHermit) % HermitInterval == 0 &&
                 (day != Today || HermitOfferPossible))
                 Add(Actors.Hermit);
-            if (!Challenge && CaravanStart > 0 && day >= CaravanStart &&
+            if (!Challenge && CaravanStart > 0 && CaravanInterval > 0 && day >= CaravanStart &&
+                (day - CaravanStart) % CaravanInterval == 0 &&
                 (VanillaCaravanUnlock ? CaravansUnlocked || day > 14 : day == Today && CaravansUnlocked))
                 Add(Actors.Caravan, beforeGate: AllowBeforeGiantGate);
             if (day == Today)
@@ -89,14 +92,15 @@ namespace VisitorCalendar
                 if (day.Key > Today && day.Value.ContainsKey(Actors.Caravan))
                     Consider(day.Key);
 
-            if (!Challenge && CaravanStart > 0 && VanillaCaravanUnlock &&
+            if (!Challenge && CaravanStart > 0 && CaravanInterval > 0 && VanillaCaravanUnlock &&
                 !SharedArrivalOverride && !ArrivalOnly.Contains(Actors.Caravan))
             {
-                long day = Math.Max(Math.Max(Today + 1, CaravanStart), CaravansUnlocked ? 1 : 15);
+                long day = Math.Max(Math.Max((long)Today + 1, CaravanStart), CaravansUnlocked ? 1 : 15);
+                day += (CaravanInterval - (day - CaravanStart) % CaravanInterval) % CaravanInterval;
                 // A native booking can move once. The caravan already consumed by a
                 // Merchant charter is the only other single-date exclusion.
                 while (day <= LastDay && (day == ConsumedCaravanDay || CanStillMove((int)day)))
-                    day++;
+                    day += CaravanInterval;
                 if (day <= LastDay)
                     Consider((int)day);
             }

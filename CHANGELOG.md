@@ -1,3 +1,7 @@
+# 0.1.7
+
+- Follow the configured Daily Caravan interval and first Weekly Hermit return. Keep native appointments visible when supplemental visits are disabled.
+
 # 0.1.6
 
 - Configure the visitor forecast range, HUD badge density, and which visitor types appear. Defaults preserve the existing calendar and badge.

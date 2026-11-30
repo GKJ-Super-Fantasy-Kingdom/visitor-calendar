@@ -56,7 +56,10 @@ namespace VisitorCalendar
             var challenge = MainManager.Instance.IsChallenge() ? ChallengeManager.Instance.GetLoadedChallenge() : null;
             var s = new Schedule {
                 Today = clock.CurrentDay(), LastDay = clock.GetDayLimit(), Challenge = challenge != null,
-                HermitInterval = Setting(Weekly, "IntervalDays", 0), CaravanStart = Setting(Daily, "FirstDay", 0),
+                HermitInterval = Setting(Weekly, "EnableRepeatVisits", true) ? Setting(Weekly, "IntervalDays", 0) : 0,
+                HermitFirstReturn = Setting(Weekly, "FirstReturnDay", 0),
+                CaravanStart = Setting(Daily, "EnableSupplementalVisits", true) ? Setting(Daily, "FirstDay", 0) : 0,
+                CaravanInterval = Setting(Daily, "VisitIntervalDays", 1),
                 AllowBeforeGiantGate = Setting(Daily, "AllowBeforeGiantGate", false),
                 History = VisitState.History, CaravanGateOpened = race.HasRaceEventFlag(RaceEvent.GateOpened),
                 CaravansUnlocked = WorldManager.Instance.HasUnlockedCaravans()
