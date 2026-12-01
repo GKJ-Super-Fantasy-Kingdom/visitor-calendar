@@ -45,6 +45,8 @@ These settings change the display. Visit history, claims, and arrival schedules 
 
 ## Compatibility
 
+This release was checked in the combined Human and Undead lineup on Super Fantasy Kingdom **0.8.071** (Steam build 27039786).
+
 - Verified on Super Fantasy Kingdom **0.8.070**. Companion mods are optional.
 - With [One More Dawn](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/OneMoreDawn/) 0.1.2 or later, visitor portraits and delivery markers follow the displayed dates when you browse earlier or later calendar pages.
 - In ordinary kingdoms, [Weekly Hermit](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/WeeklyHermit/) sets the interval between repeat visits. On the day of a repeat visit, the Hermit appears once a recruit offer opens.

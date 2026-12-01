@@ -1,5 +1,10 @@
 # 0.1.7
 
+## 0.1.8 - 2026-12-01
+
+- Verify compatibility with Super Fantasy Kingdom 0.8.071.
+- Ask players to report an issue only if they encounter a problem while using the mod on an unverified build.
+
 - Follow the configured Daily Caravan interval and first Weekly Hermit return. Keep native appointments visible when supplemental visits are disabled.
 
 # 0.1.6

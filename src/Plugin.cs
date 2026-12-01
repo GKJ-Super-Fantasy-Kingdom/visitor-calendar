@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace VisitorCalendar
 {
-    [BepInPlugin(Id, "Visitor Calendar", "0.1.7")]
+    [BepInPlugin(Id, "Visitor Calendar", "0.1.8")]
     [BepInDependency(Visitors.Weekly, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(Visitors.Daily, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(Visitors.Charters, BepInDependency.DependencyFlags.SoftDependency)]
@@ -23,6 +23,15 @@ namespace VisitorCalendar
         private void Start() => PartnerCalendar.Bind();
         private void Awake()
         {
+            const string testedGameVersion = "0.8.071";
+            var runningGameVersion = UnityEngine.Application.version;
+            if (!System.Version.TryParse(runningGameVersion, out var gameVersion) ||
+                gameVersion > new System.Version(testedGameVersion))
+            {
+                Logger.LogWarning($"Super Fantasy Kingdom {runningGameVersion} is untested for this mod. " +
+                    $"Last tested on {testedGameVersion}. If you encounter an issue while playing with this mod, report it at https://github.com/GKJ-Super-Fantasy-Kingdom/visitor-calendar/issues");
+            }
+
             log = Logger;
             Preferences = CalendarPreferences.Load(Config);
             patches = new Harmony(Id);
